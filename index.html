@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Не перепарь братана</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta name="claude:search" content="Мультяшная банная игра на реакцию. Нажимаешь кнопку, паришь нарисованного братана веником и следишь за шкалой терпения.">
+<style>
+html,body{height:100%;overflow:hidden}
+main{box-sizing:border-box;height:100%;display:flex;flex-direction:column;padding:8px!important}
+main>*{flex:none}
+main>svg{flex:1;min-height:0;height:0}
+main>h1{font-size:20px!important;margin:0!important}
+main>p{margin:4px 0!important;min-height:0!important}
+main>button{padding:10px!important;font-size:17px!important}
+#btn{padding:18px!important;font-size:22px!important}
+#modal>div{box-sizing:border-box;height:80%;display:flex;flex-direction:column;overflow:hidden!important}
+#modal>div>*{flex:none}
+#modal>div>#shop{flex:1;min-height:0;overflow-y:auto;align-content:start;grid-auto-rows:170px}
+#shop>button{height:100%;overflow:hidden;line-height:1.15}
+#shop>p{grid-column:1/-1}
+#modal:not([hidden]),#end:not([hidden]),#qm:not([hidden]),#bm:not([hidden]){position:fixed;inset:0;z-index:5;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}
+[hidden]{display:none}
+body:not(.ready) #menu{visibility:hidden}
+body.menu .g,body.menu #say,body.menu svg{display:none!important}
+#bm>div>*{flex:none}
+#bm>div>#blist{flex:1;min-height:0}
+#blist>button{height:170px;overflow:hidden;line-height:1.15}
+#qm>div>*{flex:none}
+#qm>div>#qlist{flex:1;min-height:0}
+body.menu main>h1{display:none}
+body.menu #menu{flex:1 1 0;min-height:0}
+body:not(.menu) .m{display:none!important}
+main{position:relative}
+#ded{transition:transform 1.8s ease-in}
+#broom>*,.skin,#cops~*,g#ded>:not(#mouth){filter:url(#vol)}
+svg{filter:sepia(.15) saturate(1.15) contrast(1.05)}
+#cops>*,#ded>*,#broom>*{stroke:#3a2416;stroke-width:1.2}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+body{margin:0;background:#5a341c;color:#fff3dc;font-family:system-ui,sans-serif;text-align:center;user-select:none;-webkit-user-select:none}
+main{max-width:420px;margin:auto;padding:12px}
+h1{font:700 30px Georgia,serif;margin:6px 0}
+svg{width:100%;border-radius:12px}
+#bar{height:22px;background:#2c180c;border-radius:11px;overflow:hidden;margin:6px 0}
+#fill{height:100%;width:0;background:#e8452c}
+button{width:100%;padding:22px;font-size:24px;font-weight:700;border:0;border-radius:16px;background:#7bb342;color:#14240a;touch-action:manipulation}
+p{margin:8px 0;min-height:1.4em}
+</style>
+</head>
+<body class="menu">
+<main>
+<h1>Не перепарь братана</h1>
+<p class="g">Комбо: <b id="score">0</b>. Рекорд комбо: <b id="best">0</b>. Сбои: <b id="miss">0</b>/<span id="mmax">3</span></p>
+<div id="modal" hidden><div style="background:#4a2a16;border-radius:16px;padding:12px;width:100%;max-width:380px;max-height:85%;overflow:auto">
+<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:22px">Магазин</b><b style="margin-left:auto;margin-right:8px;font-size:19px;background:#2c180c;border-radius:16px;padding:4px 12px">🪙 <span id="coins3">0</span></b><button aria-label="Закрыть" style="width:44px;padding:6px;background:#e8452c;color:#fff" onclick="document.getElementById('modal').hidden=true">✕</button></div>
+<p style="font-size:14px">Монеты дают за комбо 10+, новые рекорды и задания.</p>
+<div id="shop" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div></div></div>
+<div id="bm" hidden><div style="box-sizing:border-box;background:#4a2a16;border-radius:16px;padding:12px;width:100%;max-width:380px;max-height:85%;display:flex;flex-direction:column;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:22px">🎒 Экипировка</b><button aria-label="Закрыть" style="width:44px;padding:6px;background:#e8452c;color:#fff" onclick="document.getElementById('bm').hidden=true">✕</button></div>
+<div style="display:flex;gap:6px;margin-bottom:8px"><button id="eq-broom" style="padding:8px 2px;font-size:14px">Веники</button><button id="eq-boost" style="padding:8px 2px;font-size:14px">Бонусы</button><button id="eq-decor" style="padding:8px 2px;font-size:14px">Украшения</button></div>
+<div id="blist" style="overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start"></div></div></div>
+<div id="qm" hidden><div style="box-sizing:border-box;background:#4a2a16;border-radius:16px;padding:12px;width:100%;max-width:380px;max-height:80%;display:flex;flex-direction:column;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:22px">📜 Задания</b><button aria-label="Закрыть" style="width:44px;padding:6px;background:#e8452c;color:#fff" onclick="document.getElementById('qm').hidden=true">✕</button></div>
+<div id="qtimer" style="font-size:13px;opacity:.85;margin:6px 0 10px"></div>
+<div id="qlist" style="overflow-y:auto;text-align:left"></div></div></div>
+<svg viewBox="0 -130 300 357" role="img" aria-label="Братан на банной полке">
+  <filter id="vol" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="b"/><feDiffuseLighting in="b" surfaceScale="6" diffuseConstant="1.25" result="l"><feDistantLight azimuth="315" elevation="50"/></feDiffuseLighting><feComposite in="l" in2="SourceGraphic" operator="arithmetic" k1="1" result="s"/><feComposite in="s" in2="SourceAlpha" operator="in" result="c"/><feDropShadow in="c" dx="4" dy="4" stdDeviation="3" flood-opacity=".45"/></filter>
+  <g id="room" stroke="#3a2416" stroke-width="1.2"><rect x="0" y="-130" width="25" height="357" fill="#c6a67b"/><circle cx="12" cy="-100" r="2" fill="#6b4a2c"/><rect x="25" y="-130" width="25" height="357" fill="#d2b48a"/><circle cx="37" cy="-95" r="2" fill="#6b4a2c"/><rect x="50" y="-130" width="25" height="357" fill="#c6a67b"/><circle cx="62" cy="-90" r="2" fill="#6b4a2c"/><rect x="75" y="-130" width="25" height="357" fill="#d2b48a"/><circle cx="87" cy="-85" r="2" fill="#6b4a2c"/><rect x="100" y="-130" width="25" height="357" fill="#c6a67b"/><circle cx="112" cy="-80" r="2" fill="#6b4a2c"/><rect x="125" y="-130" width="25" height="357" fill="#d2b48a"/><circle cx="137" cy="-75" r="2" fill="#6b4a2c"/><rect x="150" y="-130" width="25" height="357" fill="#c6a67b"/><circle cx="162" cy="-70" r="2" fill="#6b4a2c"/><rect x="175" y="-130" width="25" height="357" fill="#d2b48a"/><circle cx="187" cy="-65" r="2" fill="#6b4a2c"/><rect x="200" y="-130" width="25" height="357" fill="#c6a67b"/><circle cx="212" cy="-60" r="2" fill="#6b4a2c"/><rect x="225" y="-130" width="25" height="357" fill="#d2b48a"/><circle cx="237" cy="-55" r="2" fill="#6b4a2c"/><rect x="250" y="-130" width="25" height="357" fill="#c6a67b"/><circle cx="262" cy="-50" r="2" fill="#6b4a2c"/><rect x="275" y="-130" width="25" height="357" fill="#d2b48a"/><circle cx="287" cy="-45" r="2" fill="#6b4a2c"/>
+<path d="M0 90H285V227H0z" fill="#4a2f1c"/>
+<g style="filter:url(#vol)"><path d="M0 76H285v14H0z" fill="#d9bc8e"/><path d="M0 168H292v14H0z" fill="#d9bc8e"/><path d="M108 90h22v78h-22zM112 182h20v45h-20z" fill="#c6a67b"/>
+<path d="M36 76l6-33h42l6 33z" fill="#5a37c4"/><path d="M122 44h60l-8 32h-44z" fill="#23908a"/>
+<path d="M16 143h66l-10 25H27z" fill="#25874f"/><path d="M92 150h38v18H92zM130 153h30v7h-30z" fill="#d12f35"/>
+<circle cx="285" cy="-105" r="17" fill="#fff6c2"/></g></g>
+  <linearGradient id="au" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="60" y2="30" spreadMethod="reflect"><stop offset="0" stop-color="#8a5a00"/><stop offset=".5" stop-color="#ffc928"/><stop offset=".8" stop-color="#fffbe0"/><stop offset="1" stop-color="#e0a100"/><animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="120 60" dur="2s" repeatCount="indefinite"/></linearGradient>
+<g stroke="#3a2416" stroke-width="1.5">
+<g id="x-lamp" style="display:none"><path d="M34-130V-92"/><path d="M20-92h28l5 34H15z" fill="#ffd34d"/><path d="M18-58h32v7H18z" fill="#6b4220"/></g>
+<g id="x-clock" style="display:none"><circle cx="38" cy="-8" r="24" fill="#8a5a2c"/><circle cx="38" cy="-8" r="18" fill="#fff6e0"/><path d="M38-8V-22M38-8h11" fill="none" stroke-width="2.5"/></g>
+<g id="x-samovar" style="display:none" fill="#d98a3d"><path d="M48 190h32l-5 28H53z"/><path d="M54 183h20v7H54zM56 218h16v8H56z"/><path d="M49 196q-13 5 1 12M79 196q13 5-1 12" fill="none" stroke-width="3"/></g>
+<g id="x-gbasin" style="display:none" fill="url(#au)"><path d="M240 148h54l-8 20h-38z"/><ellipse cx="267" cy="148" rx="27" ry="5"/></g>
+<g id="x-horns" style="display:none" fill="none" stroke="#f3e2bd" stroke-width="5" stroke-linecap="round"><path d="M117-100q-30 0-34-25M95-107l3-18M123-100q30 0 34-25M145-107l-3-18"/><circle cx="120" cy="-98" r="7" fill="#8a5a2c" stroke="#3a2416" stroke-width="1.5"/></g>
+<g id="x-cup" style="display:none" fill="url(#au)"><path d="M12 48h24q0 20-12 20T12 48zM21 68h6v5h-6zM15 73h18v4H15z"/></g>
+<g id="x-cat" style="display:none" fill="#e8892c"><ellipse cx="252" cy="210" rx="26" ry="15"/><circle cx="229" cy="204" r="12"/><path d="M219 198l1-14 10 9zM231 192l10-8 0 15zM275 213q18-2 10-18" /><path d="M222 204h6M233 204h6" fill="none"/></g>
+</g>
+<g id="ded" transform="translate(45 4)">
+  <rect class="skin" x="92" y="80" width="76" height="90" rx="28" fill="#f2c29b"/>
+  <path class="skin" d="M100 95L75 155M160 95L185 155" stroke="#f2c29b" stroke-width="1" fill="none"/>
+  <rect class="skin" x="72" y="90" width="18" height="70" rx="9" fill="#f2c29b"/>
+  <rect class="skin" x="170" y="90" width="18" height="70" rx="9" fill="#f2c29b"/>
+  <rect x="90" y="148" width="80" height="52" rx="8" fill="#1b2a6b"/>
+  <path class="skin" d="M107 198h16v20h-16zM137 198h16v20h-16z" fill="#f2c29b"/>
+  <circle class="skin" cx="130" cy="58" r="27" fill="#f2c29b"/>
+  <path id="hair" d="M104 54Q103 29 130 29Q157 29 156 54Q150 42 130 41Q110 42 104 54Z" fill="#141414"/>
+  <ellipse id="mouth" cx="185" cy="45" rx="9" ry="3" fill="#fff" opacity=".7"/>
+  </g>
+  <g transform="translate(35 0)"><g id="broom" transform="rotate(-25 280 80)"><path d="M285 75L235 80" stroke="#6b4220" stroke-width="8"/><ellipse cx="210" cy="82" rx="38" ry="24" fill="#4f8a2b"/></g></g>
+  <g id="cops" style="display:none"><path d="M15 227V130q27-25 55 0v97z" fill="#333"/><circle cx="42" cy="92" r="22" fill="#e8b48c"/><path d="M19 88q23-34 46 0z" fill="#c9252b"/><rect x="52" y="90" width="46" height="30" rx="4" fill="#111"/><circle cx="102" cy="105" r="11" fill="#6cc5ff" stroke="#111" stroke-width="5"/><circle cx="60" cy="97" r="3" fill="red"/></g>
+<g id="say" style="display:none"><rect x="75" y="-70" width="200" height="40" rx="18" fill="#fff"/><path d="M165 -31l10 22 10-22z" fill="#fff"/><text x="175" y="-44" text-anchor="middle" font-size="17" font-weight="700" fill="#222">спынiся братан!</text></g>
+<text id="fx" x="150" y="-92" text-anchor="middle" font-size="22" font-weight="800" stroke="#2c180c" stroke-width="4" paint-order="stroke"></text>
+<rect id="x-disco" style="display:none;pointer-events:none" y="-130" width="300" height="357" fill="#f0f" opacity=".18"><animate attributeName="fill" values="#f0f;#0ff;#ff0;#f0f" dur="2s" repeatCount="indefinite"/></rect>
+</svg>
+<div id="bar" class="g" aria-label="Терпение братана"><div id="fill"></div></div>
+<p id="msg" class="g" hidden>спынiся братан!</p>
+<button id="bonus" class="g" style="visibility:hidden;background:#ffd34d;padding:10px;font-size:18px;margin-bottom:8px">Бонус</button>
+<div id="inv" class="g" style="display:none;gap:6px;margin-bottom:8px"></div>
+<button id="btn" class="g">Хлестнуть веником</button>
+<div id="menu" class="m" style="display:flex;flex-direction:column;gap:8px">
+<div style="align-self:flex-end;background:#2c180c;border-radius:20px;padding:6px 18px;font-size:22px;font-weight:700;box-shadow:0 3px 0 #1a0e06">🪙 <span id="coins">0</span></div>
+<div style="margin:4px 0 auto;display:flex;gap:8px"><button id="shopbtn" style="flex:1;padding:22px 2px;font-size:17px;line-height:1.3;background:#ffd34d;box-shadow:0 5px 0 #b8941f"><div style="font-size:54px;line-height:1.2">🛒</div>Магазин</button><button id="questbtn" style="flex:1;padding:22px 2px;font-size:17px;line-height:1.3;background:#9fdcff;box-shadow:0 5px 0 #5a9bc2"><div style="font-size:54px;line-height:1.2">📜</div>Задания</button><button id="brbtn" style="flex:1;padding:22px 2px;font-size:17px;line-height:1.3;background:#c9e7a3;box-shadow:0 5px 0 #7da24f"><div style="font-size:54px;line-height:1.2">🎒</div>Вещи</button></div>
+<button id="go" style="padding:20px;font-size:26px">▶ Играть</button>
+</div>
+<div id="end" hidden><div style="background:#4a2a16;border-radius:16px;padding:20px;width:100%;max-width:320px"><h2 style="margin-top:0">Братан ушёл!</h2><p id="res" style="font-size:20px;line-height:1.7"></p><button onclick="document.getElementById('end').hidden=true;toMenu()">В главное меню</button></div></div>
+</main>
+<script>
+/* ===== Хранилище: Telegram CloudStorage + localStorage-кэш, версии и миграции =====
+   Прогресс привязан к игроку и боту, а не к адресу файла, поэтому обновления его не сбрасывают.
+   Чтобы изменить формат данных: добавьте функцию В КОНЕЦ MIGRATIONS (старые не трогать и не удалять).
+   Она получает c={combo:число, shop:объект|null, prog:объект|null} и правит их на месте. */
+const MIGRATIONS=[
+  c=>{} // 0→1: стартовая схема, менять нечего
+];
+(()=>{
+const SCHEMA=MIGRATIONS.length,KEYS=['combo','shop','prog','v'];
+const tg=window.Telegram&&Telegram.WebApp;
+if(tg){try{tg.ready();tg.expand()}catch(e){}
+  try{tg.setHeaderColor('#5a341c');tg.setBackgroundColor('#5a341c')}catch(e){}
+  try{tg.disableVerticalSwipes()}catch(e){}}
+const cs=tg&&tg.initData&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.9')&&tg.CloudStorage||null;
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const cache={},dirty=new Set();let timer=0;
+const parse=s=>{try{return JSON.parse(s)}catch(e){return null}};
+function flush(){
+  clearTimeout(timer);timer=0;
+  if(!cs||!dirty.size)return;
+  [...dirty].forEach(k=>{
+    dirty.delete(k);
+    const v=cache[k];if(v==null)return;
+    if(v.length>4096){console.warn('CloudStorage: значение слишком большое',k);return}
+    cs.setItem(k,v,err=>{if(err){dirty.add(k);if(!timer)timer=setTimeout(flush,5000)}});
+  });
+}
+window.STORE={
+  getItem:k=>cache[k]??null,
+  setItem(k,v){
+    v=''+v;if(cache[k]===v)return;
+    cache[k]=v;ls.set(k,v);
+    cache.ts=''+Date.now();ls.set('ts',cache.ts);
+    dirty.add(k);dirty.add('ts');
+    if(!timer)timer=setTimeout(flush,2000);
+  }
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+addEventListener('pagehide',flush);
+function use(src,pushUp){
+  KEYS.forEach(k=>{const v=src[k];if(v!=null&&v!=='')cache[k]=v});
+  cache.ts=''+(+src.ts||0);
+  if(pushUp)[...KEYS,'ts'].forEach(k=>{if(cache[k]!=null)dirty.add(k)});
+}
+function migrate(){
+  const has=cache.shop||cache.prog||cache.combo;
+  let v=+cache.v||0;
+  if(!has){cache.v=''+SCHEMA;dirty.add('v');return}
+  if(v>=SCHEMA)return; // данные от более новой версии: не трогаем
+  const c={combo:+cache.combo||0,shop:parse(cache.shop),prog:parse(cache.prog)};
+  for(let i=v;i<SCHEMA;i++)try{MIGRATIONS[i](c)}catch(e){console.error('migration',i,e)}
+  cache.combo=''+c.combo;
+  if(c.shop)cache.shop=JSON.stringify(c.shop);
+  if(c.prog)cache.prog=JSON.stringify(c.prog);
+  cache.v=''+SCHEMA;[...KEYS].forEach(k=>dirty.add(k));
+}
+function start(){
+  if(document.readyState=='loading'){addEventListener('DOMContentLoaded',start,{once:true});return} // ждём, пока разберётся вся страница
+  migrate();
+  KEYS.forEach(k=>{if(cache[k]!=null)ls.set(k,cache[k])});
+  if(dirty.size&&!timer)timer=setTimeout(flush,500);
+  document.querySelectorAll('script.game').forEach(s=>{const n=document.createElement('script');n.textContent=s.textContent;document.body.append(n)});
+  document.body.classList.add('ready');
+}
+const local={};[...KEYS,'ts'].forEach(k=>local[k]=ls.get(k));
+if(!cs){use(local);start();return}
+let done=false;
+const t=setTimeout(()=>{if(done)return;done=true;use(local);start()},3000);
+cs.getItems([...KEYS,'ts'],(err,vals)=>{
+  if(done)return;done=true;clearTimeout(t);
+  if(err||!vals)use(local);
+  else if((+vals.ts||0)>=(+local.ts||0))use(vals);   // в облаке новее или то же
+  else use(local,true);                                // локально новее (например, облако было недоступно): пушим вверх
+  start();
+});
+})();
+</script>
+<script type="text/plain" class="game">
+const $=id=>document.getElementById(id);
+let heat=0,score=0,best=0,over=false,lock=0,timer;
+try{best=+STORE.getItem('combo')||0}catch(e){}
+$('best').textContent=best;
+function draw(){
+  $('fill').style.width=heat+'%';$('score').textContent=score;
+  const t=heat/100,c=`rgb(${242-12*t},${194-130*t},${155-110*t})`;
+  document.querySelectorAll('.skin').forEach(e=>e.setAttribute('fill',c));
+  $('mouth').setAttribute('ry',3+9*t);
+}
+let lastHit=0,spamNow=false;
+$('btn').onclick=()=>{
+  if(over){if(Date.now()<lock)return;lastHit=0;over=false;heat=score=0;$('ded').style.transform='';$('btn').textContent='Хлестнуть веником';$('msg').textContent='Новый заход';draw();return}
+  if(stop){redHit=true;const lost=score-Math.floor(score/2);score-=lost;heat=Math.min(100,heat+15);flash(lost?'Рано! Комбо −'+lost:'Рано! Жар +15','#ff8a75')}
+  else{const nowT=Date.now();spamNow=nowT-lastHit<250;lastHit=nowT;
+    score+=warn?2:1;if(warn)window.onRisk&&onRisk();if(warn)flash('Рисковый удар +2','#ffd34d');if(nowT>shield)heat=Math.min(100,heat+(6+Math.random()*5)*(window.calm||1)*(spamNow?2:1));arm()}
+  if(score>best){best=score;$('best').textContent=best;try{STORE.setItem('combo',best)}catch(e){}}
+  $('broom').setAttribute('transform','rotate(12 280 80)');
+  setTimeout(()=>$('broom').setAttribute('transform','rotate(-25 280 80)'),90);
+  $('msg').textContent=stop?'Говорил же, стой! Комбо сгорело':spamNow?'Не части, так жар растёт вдвое!':heat>75?'Ой-ой, горячо!':heat>45?'Хорошо пошла…':'Эх, поддай ещё!';
+  if(heat>=100){
+    over=true;lock=Date.now()+1000;clearTimeout(timer);
+    $('ded').style.transform='translate(320px,4px)';
+    $('msg').textContent='коч братан!';
+    $('btn').textContent='Ещё раз';
+  }
+  draw();
+};
+let stop=false,next=Date.now()+5000;
+function arm(){clearTimeout(timer)} // комбо больше не сбрасывается по таймеру, только удар в красную фазу
+const WARN=800,GRACE=150; // жёлтое предупреждение и поблажка в начале красной, мс
+let warn=false,redAt=0,redHit=false,fxTO;
+function flash(text,color){
+  const f=$('fx');f.textContent=text;f.setAttribute('fill',color);
+  clearTimeout(fxTO);fxTO=setTimeout(()=>f.textContent='',900);
+}
+function setWarn(){
+  warn=true;next=Date.now()+WARN;
+  $('btn').textContent='Готовься… удар ×2';
+}
+function setStop(v){
+  const held=stop&&!v&&!redHit;
+  warn=false;stop=v;next=Date.now()+(v?(900+Math.random()*900)*(window.stopk||1):6000+Math.random()*5000);
+  if(v){redAt=Date.now();redHit=false}
+  $('btn').style.background=v?'#e8452c':'';
+  $('btn').textContent=v?'СТОЙ! Не бей':'Хлестнуть веником';
+  if(v)$('msg').textContent='спынiся братан!';
+  if(held){window.onHold&&onHold();heat=Math.max(0,heat-10);draw();flash('Выдержал! Жар −10','#bff08a')}
+}
+setInterval(()=>{
+  if(over){if(stop||warn){stop=warn=false;$('btn').style.background=''}next=Date.now()+4000;return}
+  if(Date.now()>next){if(stop)setStop(false);else if(warn)setStop(true);else setWarn()}
+  if(warn){const w=Math.max(0,(next-Date.now())/WARN*100);$('btn').style.background=`linear-gradient(90deg,#ffb300 ${w}%,#ffe58a ${w}%)`}
+},50);
+setInterval(()=>{ // туман прячет шкалу
+  const fog=!over&&Date.now()%18000>16000;
+  $('bar').style.opacity=fog?0:1;
+  document.querySelector('svg').style.filter=fog?'blur(4px) brightness(1.4)':'';
+},100);
+let shield=0,gift;
+const gifts=[['🧊 Ледяной таз: остудить',()=>heat=Math.max(0,heat-45)],['🍺 Квас: комбо +5',()=>{score+=5;if(score>best){best=score;$('best').textContent=best;try{STORE.setItem('combo',best)}catch(e){}}arm()}],['🛡️ Простыня: 5 сек без нагрева',()=>shield=Date.now()+5000]];
+let bonusTO;
+setInterval(()=>{
+  if(over||Math.random()>(window.bonusP||.5))return;
+  gift=gifts[Math.random()*3|0];$('bonus').textContent=gift[0];$('bonus').style.visibility='visible';
+  clearTimeout(bonusTO);bonusTO=setTimeout(()=>$('bonus').style.visibility='hidden',window.bonusT||3000);
+},3500);
+$('bonus').onclick=()=>{if(over)return;gift[1]();window.onBonus&&onBonus();$('bonus').style.visibility='hidden';draw()};
+setInterval(()=>{if(!over&&heat>0){heat=Math.max(0,heat-(window.cool||1.2));draw()}},100);
+</script>
+<script type="text/plain" class="game">
+{
+let d={coins:0,own:{}},hits=0,top1=0;
+try{d=JSON.parse(STORE.getItem('shop'))||d}catch(e){}
+const save=()=>{try{STORE.setItem('shop',JSON.stringify(d))}catch(e){}};
+const items={lamp:['Банный фонарь',300,'🏮'],clock:['Часы-ходики',600,'🕰️'],samovar2:['Самовар',900,'🫖'],gbasin:['Золотой тазик',2000,'🥇'],oak:['Дубовый веник',400,'🌿'],ladle:['Ковшик',250,'🪣'],calm:['Крепкие нервы',700,'😌'],euca:['Эвкалиптовый веник',900,'🍃'],juniper:['Можжевеловый веник',1200,'🌲'],oil:['Масло эвкалипта',1500,'🧴'],felt:['Мятный чай',2500,'🍵'],nettle:['Крапивный веник',2000,'🌱'],gbroom:['Золотой веник',5000,'👑']};
+if(d.rec===undefined){d.rec=best;save()}
+// чем выше комбо, тем меньше монет за каждый следующий пункт
+const pay=t=>t<10?0:3*(Math.min(t,40)-10)+2*Math.max(0,Math.min(t,80)-40)+Math.max(0,t-80);
+const DECOR=['lamp','clock','samovar2','gbasin','cat','horns','cup'];
+const TROPHY={cat:['Кот-банщик',0,'🐈'],horns:['Оленьи рога',0,'🦌'],cup:['Кубок парильщика',0,'🏆']};
+d.off=d.off||{};
+if(!d.nocat){delete d.own.cat;d.nocat=1;save()} // разово забирает подаренного кота
+let tab='broom';
+const about={lamp:'Украшение на стену',clock:'Украшение на стену',samovar2:'Украшение на пол',gbasin:'Украшение на полку',oak:'Монеты за комбо +25%',calm:'Шкала от ударов растёт на 20% медленнее',ladle:'Бонусы висят дольше: 5,5 сек вместо 3',euca:'Шкала остывает почти вдвое быстрее',juniper:'Бонусы появляются заметно чаще',oil:'Каждые 10 комбо шкала остывает на 15%',felt:'Лишний сбой: можно ошибиться 4 раза вместо 3',nettle:'Фаза «СТОЙ» короче на 30%',gbroom:'Монеты за комбо +50%'};
+const BR=['oak','euca','juniper','nettle','gbroom'];
+const BASE=['Обычный веник',0,'🧹'];
+const mult=()=>d.eq=='gbroom'?1.5:d.eq=='oak'?1.25:1;
+function render(){
+  $('coins').textContent=d.coins;$('coins3').textContent=d.coins;window.calm=d.own.calm?.8:1;
+  for(const [k,pr] of [['duck',150],['samovar',200],['hat',300],['gold',450]])if(d.own[k]){d.coins+=pr;delete d.own[k];save()}
+  $('coins').textContent=d.coins;$('coins3').textContent=d.coins;
+  if(!d.eq||(d.eq!='base'&&!d.own[d.eq]))d.eq='base';
+  const eq=d.eq;
+  window.maxMiss=d.own.felt?4:3;$('mmax').textContent=window.maxMiss;
+  window.bonusT=d.own.ladle?5500:3000;window.cool=eq=='euca'?2.2:1.2;window.bonusP=eq=='juniper'?.85:.5;window.stopk=eq=='nettle'?.7:1;
+  const broom=document.querySelector('#broom ellipse');
+  broom.setAttribute('fill',{gbroom:'url(#au)',nettle:'#7ab648',juniper:'#2f6b3a',euca:'#4aa39a',oak:'#8a7a1f'}[eq]||'#4f8a2b');
+  for(const k of DECOR)$('x-'+k.replace('2','')).style.display=d.own[k]&&!d.off[k]?'':'none';
+  $('shop').innerHTML='';
+  const mk=(name,pic,desc,foot)=>{const b=document.createElement('button');b.style.cssText='padding:8px;font-size:13px;background:#e8cfa4';b.innerHTML='<div style="font-size:40px">'+pic+'</div>'+name+'<div style="font-weight:400;font-size:12px;margin:3px 0">'+desc+'</div>'+foot;return b};
+  {
+    const bl=$('blist');bl.innerHTML='';
+    const all={base:BASE,...items,...TROPHY};
+    const list=tab=='broom'?['base',...BR.filter(x=>d.own[x])]:tab=='decor'?DECOR.filter(x=>d.own[x]):['calm','ladle','oil','felt'].filter(x=>d.own[x]);
+    for(const k of list){
+      const [name,,pic]=all[k],on=tab=='broom'?d.eq==k:tab=='decor'?!d.off[k]:true;
+      const b=mk(name,pic,k=='base'?'Без бонусов':about[k]||'Награда за сложное задание',tab=='broom'?(on?'✓ надет':'Надеть'):tab=='decor'?(on?'✓ стоит':'Поставить'):'✓ работает');
+      if(on)b.style.background='#b9d98a';
+      b.onclick=()=>{if(tab=='broom')d.eq=k;else if(tab=='decor')d.off[k]=!d.off[k];else return;save();render()};
+      bl.append(b);
+    }
+    if(tab=='boost')[0,1,2].forEach(i=>{if(P.inv[i]>0)bl.append(mk(INV[i],'🎁','Применяется кнопкой во время игры','×'+P.inv[i]))});
+    if(!bl.children.length)bl.innerHTML='<p style="grid-column:1/-1">Пока пусто. Загляни в магазин и задания.</p>';
+    for(const k of ['broom','boost','decor'])$('eq-'+k).style.opacity=tab==k?1:.5;
+  }
+  for(const [k,[name,price,pic]] of Object.entries(items)){
+    if(d.own[k])continue;
+    const b=mk(name,pic,about[k],d.own[k]?'✓ куплено':'🪙 '+price);b.disabled=d.own[k]||d.coins<price;if(b.disabled&&!d.own[k])b.style.opacity=.6;
+    b.onclick=()=>{d.coins-=price;d.own[k]=1;save();render()};
+    $('shop').append(b);
+  }
+  if(!$('shop').children.length)$('shop').innerHTML='<p>Всё уже куплено!</p>';
+}
+let misses=0,prev=0;
+function finish(){
+  onFinish(top1);
+  const t=top1,base=Math.round(pay(t)*mult());
+  const rec=t>=20&&t>d.rec?Math.min(150,(t-d.rec)*5):0;
+  d.rec=Math.max(d.rec,t);d.coins+=base+rec;save();render();
+  const goal=Object.entries(items).filter(([k])=>!d.own[k]).sort((x,y)=>x[1][1]-y[1][1])[0];
+  $('res').innerHTML='Лучшее комбо: <b>'+t+'</b><br>Монеты: <b>+'+base+'</b>'+(rec?'<br>За новый рекорд: <b>+'+rec+'</b>':'')+(t<10?'<br><small>Монеты дают за комбо 10+</small>':'')+
+    (goal?'<br><small>'+goal[1][2]+' '+goal[1][0]+': '+(d.coins>=goal[1][1]?'уже можно купить!':'ещё 🪙 '+(goal[1][1]-d.coins))+'</small>':'');
+  $('end').hidden=false;top1=0;
+}
+
+const hit=$('btn').onclick;
+$('btn').onclick=()=>{
+  if(!over&&stop&&Date.now()-redAt<GRACE)return; // не успел отдёрнуть палец: не считается
+  const was=over,bad=stop&&!was,old=score;hit();
+  if(was){if(!over){top1=0;misses=prev=0;$('miss').textContent=0}return}
+  if(bad)$('miss').textContent=++misses;
+  top1=Math.max(top1,score);
+  if(!bad){P.st.hits++;ev('hits',1)}
+  ev('combo',score);if(!misses)ev('clean',score);
+  saveP();
+  if(over){P.st.boil++;finish()}
+  else if(misses>=(window.maxMiss||3)){over=true;lock=Date.now()+1000;clearTimeout(timer);$('ded').style.transform='translate(320px,4px)';$('btn').textContent='Ещё раз';$('msg').textContent='коч братан!';finish()}
+  else if(Math.floor(score/10)>Math.floor(old/10)){if(d.own.oil){heat=Math.max(0,heat-15);draw()}$('msg').textContent=['Банный мастер!','Веник дымится!','Соседи аплодируют!','Легенда парилки!'][(Math.floor(score/10)-1)%4]}
+};
+
+setInterval(()=>{$('say').style.display=(stop||heat>65||over)?'':'none'},100);
+const lines=['спынiся братан!','коч братан!'];
+let shown=false;
+setInterval(()=>{const on=$('say').style.display!='none';if(on&&!shown)document.querySelector('#say text').textContent=lines[Math.random()*lines.length|0];shown=on},100);
+
+// ===== Уровень, задания, достижения =====
+let P={xp:0,lvl:1,st:{},q:[],qn:0,ach:{},inv:{}};
+try{const x=JSON.parse(STORE.getItem('prog'));if(x)P=Object.assign(P,x)}catch(e){}
+P.st=Object.assign({hits:0,games:0,bonus:0,boil:0,quests:0},P.st);
+P.inv=Object.assign({0:0,1:0,2:0},P.inv);
+const saveP=()=>{try{STORE.setItem('prog',JSON.stringify(P))}catch(e){}};
+const INV=['🧊 Лёд','🍺 Квас','🛡️ Простыня'],INVC=['#9fdcff','#e8b04a','#c9e7a3'];
+const rt=r=>[r.c?'🪙 '+r.c:'',r.i!==undefined?INV[r.i]+' ×'+r.n:''].filter(Boolean).join(' + ');
+function give(r){
+  if(r.c){d.coins+=r.c;save();render()}
+  if(r.i!==undefined){P.inv[r.i]+=r.n;renderInv()}
+  saveP();
+}
+const QT=[
+  {t:'hits',s:'Хлестни веником {g} раз',g:120,c:110},
+  {t:'combo',s:'Набери комбо {g} за одну катку',g:35,c:130},
+  {t:'bonus',s:'Подбери бонусов: {g}',g:8,c:120},
+  {t:'games',s:'Сыграй катки: {g}',g:5,c:100},
+  {t:'risk',s:'Ударь по жёлтому {g} раз',g:15,c:140},
+  {t:'clean',s:'Комбо {g} без единого удара по красному',g:70,hard:1},
+  {t:'hold',s:'Пережди красный без ударов {g} раз',g:40,hard:1},
+  {t:'risk',s:'Ударь по жёлтому {g} раз',g:60,hard:1},
+  {t:'combo',s:'Набери комбо {g} за одну катку',g:100,hard:1}
+];
+const nextTrophy=()=>Object.keys(TROPHY).find(k=>!d.own[k]);
+const reward=i=>!i.hard?'🪙 '+i.c:nextTrophy()?TROPHY[nextTrophy()][2]+' '+TROPHY[nextTrophy()][0]+' (только за задания)':'🪙 300 + '+INV[1]+' ×2';
+const qi=k=>{const t=QT[k];return{s:t.s.replace('{g}',t.g),t:t.t,g:t.g,c:t.c,hard:t.hard}};
+const H12=12*3600*1000;
+function newQuests(){
+  const mix=h=>QT.map((_,i)=>i).filter(i=>!!QT[i].hard==h).sort(()=>Math.random()-.5);
+  P.qv=2;P.q=[...mix(false).slice(0,2),...mix(true).slice(0,1)].map(k=>({k,p:0,d:0}));
+  P.qt=Date.now();saveP();
+}
+function chk(){
+  const n=Date.now();
+  if(P.qv!=2||!P.qt||n-P.qt>=H12||n<P.qt||P.q.length<3||P.q.some(q=>!QT[q.k])){newQuests();return 1}
+  return 0;
+}
+function ev(type,v){
+  let done=0;
+  P.q.forEach(q=>{
+    const i=qi(q.k);if(i.t!=type||q.d)return;
+    q.p=type=='combo'||type=='clean'?Math.max(q.p,v):q.p+v;
+    if(q.p>=i.g){done=1;q.d=1}
+  });
+  if(done){saveP();upd()}
+}
+function onFinish(t){P.st.games++;ev('games',1);saveP()}
+window.onRisk=()=>ev('risk',1);window.onHold=()=>ev('hold',1);
+window.onBonus=()=>{P.st.bonus++;ev('bonus',1);saveP()};
+function renderInv(){
+  const box=$('inv');box.innerHTML='';let any=0;
+  [0,1,2].forEach(i=>{
+    if(P.inv[i]<1)return;any=1;
+    const b=document.createElement('button');
+    b.style.cssText='width:auto;flex:1;padding:8px 4px;font-size:15px;background:'+INVC[i];
+    b.textContent=INV[i]+' ×'+P.inv[i];
+    b.onclick=()=>{if(over||P.inv[i]<1)return;P.inv[i]--;gifts[i][1]();draw();saveP();renderInv()};
+    box.append(b);
+  });
+  box.style.display=any?'flex':'none';
+}
+function row(parent,title,desc,rewardText,frac,right,done){
+  const r=document.createElement('div');
+  r.style.cssText='background:#5b3820;border-radius:10px;padding:8px;margin-bottom:6px;'+(done?'outline:2px solid #7bb342;':'')+(done===false?'opacity:.75;':'');
+  r.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:15px">'+title+'</b><span style="font-size:13px;white-space:nowrap">'+(right||'')+'</span></div>'+
+    (desc?'<div style="font-size:12px;opacity:.85">'+desc+'</div>':'')+
+    (frac!==null?'<div style="height:8px;background:#2c180c;border-radius:4px;overflow:hidden;margin:5px 0"><div style="height:100%;width:'+frac*100+'%;background:#7bb342"></div></div>':'')+
+    '<div style="font-size:13px">Награда: '+rewardText+'</div>';
+  parent.append(r);return r;
+}
+function renderQ(){
+  const l=$('qlist'),sc=l.scrollTop;l.innerHTML='';
+  P.q.forEach(q=>{
+    const i=qi(q.k),p=Math.min(q.p,i.g);
+    const r=row(l,i.s,(i.hard?'Сложное':''),reward(i),p/i.g,q.r?'✓ получено':q.d?'выполнено':p+'/'+i.g,q.d?true:undefined);
+    if(q.d&&!q.r){
+      const b=document.createElement('button');
+      b.style.cssText='padding:8px;font-size:16px;margin-top:6px;background:#ffd34d';
+      b.textContent='Забрать награду';
+      b.onclick=()=>{if(q.r)return;q.r=1;P.st.quests++;
+        const k=i.hard&&nextTrophy();
+        if(k){d.own[k]=1;save();render()}else give(i.hard?{c:300,i:1,n:2}:{c:i.c});
+        saveP();renderQ()};
+      r.append(b);
+    }
+  });
+  l.scrollTop=sc;
+}
+function upd(){renderQ()}
+setInterval(()=>{
+  if(chk())renderQ();
+  const t=Math.max(0,P.qt+H12-Date.now()),h=Math.floor(t/3600000),m=Math.floor(t%3600000/60000),sec=Math.floor(t%60000/1000);
+  $('qtimer').textContent='Новые задания через '+h+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+},1000);
+chk();renderInv();upd();
+
+// ===== Главное меню =====
+function toMenu(){
+  over=true;lock=0;stop=warn=false;$('fx').textContent='';heat=score=0;clearTimeout(timer);
+  $('ded').style.transform='';$('btn').style.background='';
+  draw();
+  document.body.classList.add('menu');
+}
+window.toMenu=toMenu;
+$('go').onclick=()=>{document.body.classList.remove('menu');over=true;lock=0;$('btn').click()};
+$('questbtn').onclick=()=>{$('qm').hidden=false;renderQ()};
+$('shopbtn').onclick=()=>{$('modal').hidden=false};
+for(const k of ['broom','boost','decor'])$('eq-'+k).onclick=()=>{tab=k;render()};
+$('brbtn').onclick=()=>{$('bm').hidden=false;render()};
+upd();toMenu();
+render();
+}
+</script>
+</body>
+</html>
