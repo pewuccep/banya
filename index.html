@@ -32,6 +32,9 @@ body.menu h1{display:none}
 #ded{transition:transform 1.8s ease-in}
 .skin,#broom>*,g#ded>:not(#mouth):not(.face){filter:url(#vol)}
 #ded>*,#broom>*{stroke:#2a170e;stroke-width:1.1}
+.sd{opacity:0;transition:opacity .3s;animation:drip 1.6s ease-in-out infinite alternate}
+.sd:nth-child(2n){animation-delay:-.8s}.sd:nth-child(3n){animation-delay:-.4s}
+@keyframes drip{to{transform:translateY(4px)}}
 .steam{opacity:0;animation:steam 11s ease-in-out infinite}
 @keyframes steam{0%{opacity:0;transform:translateY(26px)}35%{opacity:.16}100%{opacity:0;transform:translateY(-44px)}}
 body.menu .g,body.menu #say,body.menu .scene{display:none!important}
@@ -107,7 +110,7 @@ body:not(.menu) .m{display:none!important}
 #res b{color:var(--amber);font-weight:700}
 #res small{font-size:13px;color:var(--mute)}
 #res .ic{color:var(--amber);vertical-align:-.2em}
-@media (prefers-reduced-motion:reduce){.steam{animation:none}#ded{transition:none}#btn,.cta,.tile{transition:none}}
+@media (prefers-reduced-motion:reduce){.steam,.sd{animation:none}#ded{transition:none}#btn,.cta,.tile{transition:none}}
 </style>
 </head>
 <body class="menu">
@@ -167,7 +170,8 @@ body:not(.menu) .m{display:none!important}
 <circle class="skin" cx="103" cy="62" r="5" fill="#f2c29b"/><circle class="skin" cx="157" cy="62" r="5" fill="#f2c29b"/>
 <path id="hair" d="M104 64Q101 31 130 31Q159 31 156 64Q155 72 130 73Q105 72 104 64Z" fill="#141414"/>
 
-<ellipse id="mouth" cx="185" cy="45" rx="9" ry="3" fill="#fff" opacity=".7"/>
+<ellipse id="mouth" cx="185" cy="45" rx="9" ry="3" fill="#fff" opacity=".7" style="display:none"/>
+<g id="sweat" class="face" fill="#eef3f2" stroke="#9fb6bd" stroke-width=".7"><path class="sd" data-t="12" d="M96 48q-4.500 7 0 10q4.500-3 0-10z"/><path class="sd" data-t="28" d="M164 50q-4.500 7 0 10q4.500-3 0-10z"/><path class="sd" data-t="44" d="M98 76q-4.500 7 0 10q4.500-3 0-10z"/><path class="sd" data-t="60" d="M162 78q-4.500 7 0 10q4.500-3 0-10z"/><path class="sd" data-t="76" d="M112 104q-4.500 7 0 10q4.500-3 0-10z"/><path class="sd" data-t="90" d="M150 100q-4.500 7 0 10q4.500-3 0-10z"/></g>
 </g>
 <g transform="translate(35 0)"><g id="broom" transform="rotate(-25 280 80)"><path d="M285 75L235 80" stroke="#6b4220" stroke-width="8"/><ellipse cx="210" cy="82" rx="38" ry="24" fill="#6f8a4a"/></g></g>
 <g id="say" style="display:none"><rect x="75" y="-70" width="200" height="40" rx="18" fill="#f6ead2"/><path d="M165 -31l10 22 10-22z" fill="#f6ead2"/><text x="175" y="-44" text-anchor="middle" font-size="18" fill="#2a1810">спынiся братан!</text></g>
@@ -276,6 +280,7 @@ function draw(){
   const t=heat/100,c=`rgb(${242-26*t},${194-112*t},${155-92*t})`;
   document.querySelectorAll('.skin').forEach(e=>e.setAttribute('fill',c));
   $('mouth').setAttribute('ry',3+9*t);
+  document.querySelectorAll('#sweat .sd').forEach(e=>{e.style.opacity=Math.max(0,Math.min(1,(heat-e.dataset.t)/12))});
 }
 let lastHit=0,spamNow=false;
 $('btn').onclick=()=>{
@@ -437,18 +442,18 @@ function give(r){
   saveP();
 }
 const QT=[
-  {t:'hits',s:'Хлестни веником {g} раз',g:120,c:110},
-  {t:'combo',s:'Набери комбо {g} за одну катку',g:35,c:130},
-  {t:'bonus',s:'Подбери бонусов: {g}',g:8,c:120},
-  {t:'games',s:'Сыграй катки: {g}',g:5,c:100},
-  {t:'risk',s:'Ударь по жёлтому {g} раз',g:15,c:140},
-  {t:'clean',s:'Комбо {g} без единого удара по красному',g:70,hard:1},
-  {t:'hold',s:'Пережди красный без ударов {g} раз',g:40,hard:1},
-  {t:'risk',s:'Ударь по жёлтому {g} раз',g:60,hard:1},
-  {t:'combo',s:'Набери комбо {g} за одну катку',g:100,hard:1}
+  {t:'hits',s:'Хлестни веником {g} раз',g:250,c:200},
+  {t:'combo',s:'Набери комбо {g} за одну катку',g:60,c:240},
+  {t:'bonus',s:'Подбери бонусов: {g}',g:15,c:220},
+  {t:'games',s:'Сыграй катки: {g}',g:10,c:200},
+  {t:'risk',s:'Ударь по жёлтому {g} раз',g:30,c:260},
+  {t:'clean',s:'Комбо {g} без единого удара по красному',g:120,hard:1},
+  {t:'hold',s:'Пережди красный без ударов {g} раз',g:80,hard:1},
+  {t:'risk',s:'Ударь по жёлтому {g} раз',g:120,hard:1},
+  {t:'combo',s:'Набери комбо {g} за одну катку',g:150,hard:1}
 ];
 const nextTrophy=()=>Object.keys(TROPHY).find(k=>!d.own[k]);
-const reward=i=>!i.hard?''+ic('coin')+' '+i.c:nextTrophy()?ic(TROPHY[nextTrophy()][2])+' '+TROPHY[nextTrophy()][0]+' (только за задания)':''+ic('coin')+' 300 + '+INV[1]+' ×2';
+const reward=i=>!i.hard?''+ic('coin')+' '+i.c:nextTrophy()?ic(TROPHY[nextTrophy()][2])+' '+TROPHY[nextTrophy()][0]+' (только за задания)':''+ic('coin')+' 600 + '+INV[1]+' ×3';
 const qi=k=>{const t=QT[k];return{s:t.s.replace('{g}',t.g),t:t.t,g:t.g,c:t.c,hard:t.hard}};
 const H12=12*3600*1000;
 function newQuests(){
@@ -500,7 +505,7 @@ function renderQ(){
       b.textContent='Забрать награду';
       b.onclick=()=>{if(q.r)return;q.r=1;P.st.quests++;
         const k=i.hard&&nextTrophy();
-        if(k){d.own[k]=1;save();render()}else give(i.hard?{c:300,i:1,n:2}:{c:i.c});
+        if(k){d.own[k]=1;save();render()}else give(i.hard?{c:600,i:1,n:3}:{c:i.c});
         saveP();renderQ()};
       r.append(b);
     }
