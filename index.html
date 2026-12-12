@@ -397,13 +397,55 @@ function render(){
   if(!$('shop').children.length)$('shop').innerHTML='<p>Всё уже куплено!</p>';
 }
 let misses=0,prev=0;
+// ===== Защита от автокликеров =====
+// 1) клики не от пальца или мыши (скрипты, консоль, закладки) игнорируются;
+// 2) чаще ~14 нажатий в секунду не считаются, зажатый Enter/пробел тоже;
+// 3) слишком ровный ритм кликов (как у автокликера) аннулирует раунд без награды;
+// 4) 3 таких раунда за час: награды отключаются на 30 минут;
+// 5) монет с игр можно получить не больше CAP в час.
+// Это защита на стороне клиента: от человека, который правит данные вручную, она не спасает (нужен сервер).
+const AC={acc:[],t:[],x:[],y:[],cheat:false,inner:0},HOUR=3600e3,CAP=3000;
+const sdev=a=>{const m=a.reduce((s,v)=>s+v,0)/a.length;return Math.sqrt(a.reduce((s,v)=>s+(v-m)*(v-m),0)/a.length)};
+const paidHour=()=>{const n=Date.now();d.log=(d.log||[]).filter(x=>n-x[0]<HOUR);return d.log.reduce((s,x)=>s+x[1],0)};
+function flagBot(){
+  AC.t=[];AC.x=[];AC.y=[];AC.cheat=true;
+  const n=Date.now();P.acs=(P.acs||[]).filter(x=>n-x<HOUR);P.acs.push(n);
+  if(P.acs.length>=3)P.acu=n+30*60e3;
+  saveP();
+  if(over)return;
+  over=true;lock=Date.now()+1000;clearTimeout(timer);
+  $('ded').style.transform='translate(320px,4px)';$('btn').textContent='Ещё раз';$('msg').textContent='коч братан!';
+  finish();
+}
+document.addEventListener('keydown',e=>{if(e.repeat&&(e.key=='Enter'||e.key==' '))e.preventDefault()},true);
+document.addEventListener('click',e=>{
+  const el=e.target.closest&&e.target.closest('#btn,#bonus,#inv button');
+  if(!el||AC.inner)return;
+  if(!e.isTrusted||document.hidden){e.stopImmediatePropagation();e.preventDefault();return}
+  if(el.id!='btn')return;
+  const n=performance.now(),a=AC.acc;
+  if((a.length&&n-a[a.length-1]<70)||a.filter(x=>n-x<1000).length>=14){e.stopImmediatePropagation();return}
+  a.push(n);if(a.length>20)a.shift();
+  if(over)return;
+  if(AC.t.length&&n-AC.t[AC.t.length-1]>3000){AC.t=[];AC.x=[];AC.y=[]}
+  AC.t.push(n);AC.x.push(e.clientX);AC.y.push(e.clientY);
+  if(AC.t.length>26){AC.t.shift();AC.x.shift();AC.y.shift()}
+  if(AC.t.length==26){
+    const iv=AC.t.slice(1).map((v,i)=>v-AC.t[i]),s=sdev(iv);
+    if(s<8||(sdev(AC.x)<1&&sdev(AC.y)<1&&s<18)){e.stopImmediatePropagation();e.preventDefault();flagBot()}
+  }
+},true);
 function finish(){
   onFinish(top1);
-  const t=top1,base=Math.round(pay(t)*mult());
-  const rec=t>=20&&t>d.rec?Math.min(150,(t-d.rec)*5):0;
-  d.rec=Math.max(d.rec,t);d.coins+=base+rec;save();render();
+  const t=top1;let base=Math.round(pay(t)*mult()),rec=t>=20&&t>d.rec?Math.min(150,(t-d.rec)*5):0,note='';
+  const left=Math.max(0,CAP-paidHour()),paused=Date.now()<(P.acu||0);
+  if(AC.cheat||paused){base=rec=0;note=AC.cheat?'Раунд аннулирован: клики слишком ровные, как у автокликера.':'Награды на паузе ещё '+Math.ceil((P.acu-Date.now())/60000)+' мин: слишком много подозрительных кликов.'}
+  else if(base+rec>left){base=Math.min(base,left);rec=Math.min(rec,left-base);note='Лимит монет за игры: '+CAP+' в час. Передохни, братан.'}
+  if(!AC.cheat&&!paused)d.rec=Math.max(d.rec,t);
+  if(base+rec){d.coins+=base+rec;d.log=d.log||[];d.log.push([Date.now(),base+rec])}
+  save();render();
   const goal=Object.entries(items).filter(([k])=>!d.own[k]).sort((x,y)=>x[1][1]-y[1][1])[0];
-  $('res').innerHTML='Лучшее комбо: <b>'+t+'</b><br>Монеты: <b>+'+base+'</b>'+(rec?'<br>За новый рекорд: <b>+'+rec+'</b>':'')+(t<10?'<br><small>Монеты дают за комбо 10+</small>':'')+
+  $('res').innerHTML='Лучшее комбо: <b>'+t+'</b><br>Монеты: <b>+'+base+'</b>'+(rec?'<br>За новый рекорд: <b>+'+rec+'</b>':'')+(t<10&&!note?'<br><small>Монеты дают за комбо 10+</small>':'')+(note?'<br><small>'+note+'</small>':'')+
     (goal?'<br><small>'+ic(goal[1][2])+' '+goal[1][0]+': '+(d.coins>=goal[1][1]?'уже можно купить!':'ещё '+ic('coin')+' '+(goal[1][1]-d.coins))+'</small>':'');
   $('end').hidden=false;top1=0;
 }
@@ -412,7 +454,7 @@ const hit=$('btn').onclick;
 $('btn').onclick=()=>{
   if(!over&&stop&&Date.now()-redAt<GRACE)return; // не успел отдёрнуть палец: не считается
   const was=over,bad=stop&&!was,old=score;hit();
-  if(was){if(!over){top1=0;misses=prev=0;$('miss').textContent=0}return}
+  if(was){if(!over){top1=0;misses=prev=0;AC.cheat=false;$('miss').textContent=0}return}
   if(bad)$('miss').textContent=++misses;
   top1=Math.max(top1,score);
   if(!bad){P.st.hits++;ev('hits',1)}
@@ -528,7 +570,7 @@ function toMenu(){
   document.body.classList.add('menu');
 }
 window.toMenu=toMenu;
-$('go').onclick=()=>{document.body.classList.remove('menu');over=true;lock=0;$('btn').click()};
+$('go').onclick=()=>{document.body.classList.remove('menu');over=true;lock=0;AC.inner=1;try{$('btn').click()}finally{AC.inner=0}};
 $('questbtn').onclick=()=>{$('qm').hidden=false;renderQ()};
 $('shopbtn').onclick=()=>{$('modal').hidden=false};
 for(const k of ['broom','boost','decor'])$('eq-'+k).onclick=()=>{tab=k;render()};
